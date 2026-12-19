@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Incoming call</title>
+<style>
+@font-face { font-family: Vazirmatn; src: url(fonts/Vazirmatn-Regular.ttf); font-weight: 400; }
+@font-face { font-family: Vazirmatn; src: url(fonts/Vazirmatn-Bold.ttf); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* names can be in any language or emoji: Windows fonts for each script, Vazirmatn for Persian */
+html, body { height: 100%; background: #14171D; color: #ECEEF3; font-family: 'Segoe UI', Vazirmatn, 'Yu Gothic UI', 'Malgun Gothic', 'Microsoft YaHei UI', 'Segoe UI Emoji', sans-serif; font-size: 14px; overflow: hidden; user-select: none; }
+body { border: 1px solid #2C3240; border-radius: 0; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+.top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 700; font-size: 18px; color: #fff; }
+.tx { min-width: 0; flex: 1; }
+.nm { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; }
+.ty { font-size: 12.5px; color: #8D94A3; margin-top: 2px; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ty b { color: #C6CBD6; font-weight: 600; }
+.more { font-size: 11.5px; color: #8D94A3; flex: none; align-self: flex-start; background: #21262F; padding: 2px 7px; border-radius: 8px; }
+.row { display: flex; gap: 10px; }
+.row button { flex: 1; height: 38px; border: 0; border-radius: 10px; font: inherit; font-weight: 600; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.row button:hover { filter: brightness(1.12); }
+.no { background: #E5484D; }
+.yes { background: #1F9D60; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="av" id="av"></div>
+  <div class="tx"><div class="nm" id="nm"></div><div class="ty" id="ty"></div></div>
+  <div class="more" id="more" style="display:none"></div>
+</div>
+<div class="row">
+  <button class="no" id="no"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="noT"></span></button>
+  <button class="yes" id="yes"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span id="yesT"></span></button>
+</div>
+<script>
+(() => {
+  const T = window.__TAURI__, inv = (c, a) => T.core.invoke(c, a || {}), $ = id => document.getElementById(id);
+  const L = {
+    en: { yes: "Accept", no: "Decline", phone: "Phone call", voice: "Voice call", video: "Video call", on: "on", more: "more" },
+    fa: { yes: "قبول", no: "رد", phone: "تماس تلفنی", voice: "تماس صوتی", video: "تماس تصویری", on: "روی", more: "تماس دیگه" }
+  };
+  const colors = { whatsapp: "#25A244", telegram: "#2A9AD6", phone: "#4F7CFF", instagram: "#C13584", messenger: "#0A7CFF", signal: "#3A76F0", discord: "#5865F2" };
+  let cur = null, lang = "en";
+  const t = k => (L[lang] || L.en)[k];
+  function draw(s) {
+    lang = s.lang === "fa" ? "fa" : "en";
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    $("yesT").textContent = t("yes"); $("noT").textContent = t("no");
+    cur = s.rings[s.rings.length - 1];
+    if (!cur) return;
+    const appKey = cur.tel ? "phone" : (cur.app || "").toLowerCase();
+    $("av").style.background = colors[Object.keys(colors).find(k => appKey.includes(k))] || "#4F7CFF";
+    // first letter (or emoji) of the name, whatever the script
+    $("av").textContent = Array.from((cur.name || "?").trim())[0] || "?";
+    $("nm").textContent = cur.name || "?";
+    const kind = cur.tel ? t("phone") : (cur.video ? t("video") : t("voice"));
+    const app = cur.tel ? "" : `<b>${esc(cur.app)}</b> · `;
+    $("ty").innerHTML = app + esc(kind) + (cur.phone ? ` · ${esc(cur.phone)}` : "");
+    const n = s.rings.length - 1;
+    $("more").style.display = n > 0 ? "" : "none";
+    $("more").textContent = `+${n}`;
+  }
+  const esc = x => String(x || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  $("yes").onclick = () => cur && inv("ring_action", { id: cur.id, act: "answer" });
+  $("no").onclick = () => cur && inv("ring_action", { id: cur.id, act: "decline" });
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  T.event.listen("rings", e => draw(e.payload));
+  inv("get_rings").then(draw);
+})();
+</script>
+</body>
+</html>

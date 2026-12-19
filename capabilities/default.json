@@ -1,0 +1,5 @@
+{
+  "identifier": "default",
+  "windows": ["main", "call"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

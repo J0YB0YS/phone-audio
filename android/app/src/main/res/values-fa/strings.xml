@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Audio Link</string>
+    <string name="intro">تماس‌هایی که به گوشی می‌خوره رو روی کامپیوتر (توی برنامهٔ Phone Audio) نشون می‌ده تا از همون‌جا قبول یا ردشون کنی. برای تماس معمولی، واتساپ، تلگرام و بقیهٔ برنامه‌ها کار می‌کنه.</string>
+    <string name="p_notif">خوندن اعلان تماس‌ها</string>
+    <string name="p_bt">ارتباط با کامپیوتر از طریق بلوتوث</string>
+    <string name="p_calls">جواب دادن و رد کردن تماس تلفنی</string>
+    <string name="p_battery">کار کردن در پس‌زمینه</string>
+    <string name="allow">اجازه بده</string>
+    <string name="ok">✓</string>
+    <string name="test">یه تماس آزمایشی به کامپیوتر بفرست</string>
+    <string name="test_sent">فرستاده شد. به کامپیوتر نگاه کن.</string>
+    <string name="test_fail">به کامپیوتر وصل نشد. Phone Audio بازه و بلوتوث روشنه؟</string>
+    <string name="pc">کامپیوتر: %1$s</string>
+    <string name="pc_none">کامپیوتر: هنوز وصل نشده</string>
+</resources>

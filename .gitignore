@@ -1,0 +1,27 @@
+# build output
+/target/
+/dist/
+/stage/
+/gen/
+
+# local debugging scripts
+/tools/
+
+# Android: build output, local paths and the signing key (never upload these)
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/keystore.properties
+/android/build-log.txt
+/android/*.apk
+*.jks
+*.keystore
+
+# secrets, just in case
+*.env
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
