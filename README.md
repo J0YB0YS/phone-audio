@@ -1,8 +1,7 @@
 <h1 align="center">Phone Audio</h1>
 
 <p align="center">
-  <b>Hear your phone on your PC headset — music, videos, games and calls — over Bluetooth.</b><br>
-  Your Windows PC becomes a Bluetooth speaker and hands‑free kit for your Android phone or iPhone.
+  Hear your phone on your PC headset over Bluetooth. Music, videos, games and calls.
 </p>
 
 <p align="center">
@@ -20,28 +19,21 @@
   <img src="docs/main.png" alt="Phone Audio with a connected Galaxy S24 Ultra" width="720">
 </p>
 
-## What it does
+You're on your PC with a headset on and want to listen to something on your phone. Phone Audio turns your PC into a Bluetooth speaker for the phone, so Spotify, Instagram, YouTube or a game all play in your headset. Volume and play/pause still work from the phone.
 
-You're working on your PC with a headset on, and you want to listen to something on your phone —
-Spotify, Instagram, a YouTube video, a game. Phone Audio connects the phone to the PC over Bluetooth and
-plays **everything the phone plays** through your PC headset. Volume and play/pause still work from the phone.
+It can take your phone calls too. You hear the caller in your headset, talk through your PC mic, and get a small pop-up with the caller's name and Accept and Decline buttons.
 
-It can also take your **phone calls on the PC**: you hear the caller in your headset, talk with your PC
-microphone, and get a small pop‑up with the caller's name and **Accept / Decline** buttons.
-
-Nothing has to be installed on the phone for audio. Calls work too; the optional Android companion app
-only adds the incoming‑call pop‑up.
+Works with Android phones and iPhone, and nothing needs to be installed on the phone. The Android companion app is optional and only adds the call pop-up.
 
 ## Features
 
-- Phone sound on any output you pick — e.g. phone on your headset while the PC's own sound stays on the speakers
-- Several phones saved at once; connect one at a time or switch between them
-- Phone can connect by itself: just tap the PC in the phone's Bluetooth menu
-- Connects automatically when the app starts, and can start with Windows (waits next to the clock)
-- Phone calls through the PC, with your choice of microphone
-- Incoming‑call pop‑up on the PC for normal calls, WhatsApp, Telegram, Instagram, Signal and more —
-  caller name in any language (and emoji), voice or video, Accept or Decline
-- Light and fast: written in Rust, no animations, very low memory use
+- Pick where the phone's sound plays, like your headset, while the PC's own sound stays on your speakers
+- Save several phones and switch between them, or let only one connect at a time
+- Tap the PC in the phone's Bluetooth menu and it connects by itself
+- Connects when the app opens, and can start with Windows next to the clock
+- Phone calls through the PC with the mic you choose
+- Call pop-up for normal calls, WhatsApp, Telegram, Instagram, Signal and more, with the caller's name in any language (emoji too)
+- Written in Rust, no animations, very low memory use
 - English and Persian interface
 
 <p align="center">
@@ -52,78 +44,58 @@ only adds the incoming‑call pop‑up.
 
 ## Install
 
-1. Download **PhoneAudio-Setup.exe** from the [latest release](../../releases/latest) and run it.
-   It installs for your user only — no admin rights needed.
-2. Pair your phone with the PC once in Windows **Settings → Bluetooth & devices** (if it isn't paired already).
-3. Open Phone Audio, pick the phone and press **Connect** — or tap the PC's name in the phone's Bluetooth menu.
+1. Download `PhoneAudio-Setup.exe` from the [latest release](../../releases/latest) and run it. It installs for your user only, so no admin rights are needed.
+2. Pair the phone with your PC once in Settings > Bluetooth & devices, if it isn't paired already.
+3. Open Phone Audio, pick the phone and press Connect. Or just tap your PC's name in the phone's Bluetooth menu.
 
-**Incoming‑call pop‑up (Android, optional):** install **PhoneAudioLink.apk** from the same release on the phone,
-open it and allow the permissions it lists (notification access and Bluetooth). It talks only to your PC over
-Bluetooth and has no internet permission.
+Want the call pop-up on Android? Install `PhoneAudioLink.apk` from the same release, open it and allow what it asks for (notification access and Bluetooth). It only talks to your PC and has no internet permission.
 
-> **Windows SmartScreen:** the installer is not code‑signed yet, so Windows may say it "protected your PC".
-> Click **More info → Run anyway**.
+The installer isn't code-signed yet, so Windows SmartScreen might warn you. Click More info, then Run anyway.
 
 ## Requirements
 
-| | |
-|---|---|
-| PC | Windows 10 (version 2004 or newer) or Windows 11, with Bluetooth |
-| Phone | Any Android phone or iPhone with Bluetooth |
-| Companion app | Android 10 or newer (only for the incoming‑call pop‑up) |
+- Windows 10 (version 2004 or newer) or Windows 11, with Bluetooth
+- Any Android phone or iPhone with Bluetooth
+- Android 10 or newer for the companion app
 
-Tested with Samsung Galaxy S24 Ultra, Galaxy Z Fold7 and iPhone 15 Pro Max.
+Tested on a Galaxy S24 Ultra, a Galaxy Z Fold7 and an iPhone 15 Pro Max.
 
 ## How it works
 
 ```
- Phone ──Bluetooth audio (A2DP)──► Windows ──► the output you chose (headset, speakers…)
-   │
-   ├──Bluetooth hands‑free (calls)──► Windows ──► your headset   /   PC mic ──► phone
-   │
-   └──Phone Audio Link app ──Bluetooth (RFCOMM)──► call pop‑up on the PC ──► Accept / Decline
+Phone --Bluetooth audio (A2DP)--> Windows --> the output you picked
+  |
+  +--Bluetooth hands-free (calls)--> Windows --> your headset, and PC mic --> phone
+  |
+  +--Phone Audio Link app --Bluetooth (RFCOMM)--> call pop-up --> Accept / Decline
 ```
 
-- **Audio** uses Windows' built‑in `AudioPlaybackConnection` API, which lets the PC receive Bluetooth audio
-  the same way a speaker does. To send it to a device other than the Windows default, the app uses Windows'
-  *"Listen to this device"* setting on the phone's audio endpoint.
-- **Calls** use the standard Bluetooth hands‑free profile; the app routes the call audio to your chosen output
-  and your chosen microphone to the phone.
-- **The pop‑up** comes from the Android companion app (`android/`): it watches call notifications on the phone
-  and sends the caller's name and type to the PC over a Bluetooth connection between the paired devices. Accept and Decline press
-  the matching button of that notification on the phone.
+Audio uses the `AudioPlaybackConnection` API that's built into Windows, which lets the PC receive Bluetooth audio the way a speaker does. To play it on a device other than the Windows default, the app uses Windows' "Listen to this device" setting.
 
-Everything stays between your phone and your PC — the app doesn't use the internet.
+Calls use the normal Bluetooth hands-free profile. The app sends the call audio to your output and your mic to the phone.
+
+The pop-up comes from the companion app in `android/`. It reads call notifications on the phone and sends the caller's name and call type to the PC over Bluetooth. Accept and Decline press the same buttons on the phone's notification.
+
+Everything stays between your phone and your PC. The app doesn't use the internet at all.
 
 ## Build from source
 
-You need [Rust](https://rustup.rs) and [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+You'll need [Rust](https://rustup.rs) and [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```powershell
-git clone <this repository>
+git clone https://github.com/J0YB0YS/phone-audio
 cd phone-audio
-cargo build --release          # the app
-.\build.ps1                    # app + installer (uses Inno Setup)
+cargo build --release    # just the app
+.\build.ps1              # app + installer
 ```
 
-The Android companion app is a plain Gradle project in `android/` (JDK 17+, Android SDK 35).
-`android/build-apk.ps1` creates your own signing key the first time; it stays on your PC and is never uploaded.
-
-## Project layout
-
-```
-src/            Rust app: main.rs (phones, tray, calls), audio.rs (output routing), link.rs (Bluetooth link)
-ui/             the window and the call pop‑up (plain HTML/CSS/JS)
-android/        Phone Audio Link, the optional Android companion app (Java)
-installer.iss   Windows installer script
-docs/           screenshots
-```
+The companion app in `android/` is a regular Gradle project (JDK 17+, Android SDK 35). `android/build-apk.ps1` makes your own signing key the first time you run it. That key stays on your PC.
 
 ## Credits
 
-- [Tauri](https://tauri.app) — app framework
-- [windows-rs](https://github.com/microsoft/windows-rs) — Windows APIs from Rust
-- [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font — SIL Open Font License
+- [Tauri](https://tauri.app)
+- [windows-rs](https://github.com/microsoft/windows-rs)
+- [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL Open Font License)
 
 ## License
 
